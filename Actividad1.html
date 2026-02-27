@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego de Flashcards - Reciclaje</title>
+<style>
+body{
+    font-family: 'Comic Sans MS', Arial, sans-serif;
+    background: linear-gradient(135deg,#a8e6cf,#dcedc1,#ffd3b6);
+    text-align:center;
+    margin:0;
+    padding:20px;
+}
+h1{
+    color:#2d6a4f;
+}
+.container{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+.card{
+    width:320px;
+    height:200px;
+    perspective:1000px;
+    margin:20px;
+}
+.card-inner{
+    position:relative;
+    width:100%;
+    height:100%;
+    text-align:center;
+    transition: transform 0.8s;
+    transform-style: preserve-3d;
+    cursor:pointer;
+}
+.card.flipped .card-inner{
+    transform: rotateY(180deg);
+}
+.card-front, .card-back{
+    position:absolute;
+    width:100%;
+    height:100%;
+    backface-visibility:hidden;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+    box-shadow:0 8px 16px rgba(0,0,0,0.3);
+}
+.card-front{
+    background:#52b788;
+    color:white;
+    font-size:18px;
+}
+.card-back{
+    background:#40916c;
+    color:white;
+    transform: rotateY(180deg);
+    font-size:17px;
+}
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:10px;
+    font-size:14px;
+    cursor:pointer;
+    margin:5px;
+}
+.btn-know{
+    background:#38b000;
+    color:white;
+}
+.btn-review{
+    background:#d00000;
+    color:white;
+}
+.btn-next{
+    background:#0077b6;
+    color:white;
+}
+#results{
+    font-size:18px;
+    margin-top:20px;
+    color:#1b4332;
+}
+.hidden{
+    display:none;
+}
+</style>
+</head>
+<body>
+
+<h1>♻️ Juego de Reciclaje ♻️</h1>
+<p>Lee la pregunta, piensa tu respuesta y haz clic en la tarjeta para verla.</p>
+
+<div class="container">
+    <div class="card" id="card">
+        <div class="card-inner">
+            <div class="card-front" id="question"></div>
+            <div class="card-back" id="answer"></div>
+        </div>
+    </div>
+
+    <div id="buttons" class="hidden">
+        <button class="btn-know" onclick="markAnswer(true)">¡Lo sabía!</button>
+        <button class="btn-review" onclick="markAnswer(false)">Necesito repasar</button>
+    </div>
+
+    <button class="btn-next hidden" id="nextBtn" onclick="nextCard()">Siguiente</button>
+
+    <div id="results"></div>
+</div>
+
+<script>
+const flashcards = [
+    {q:"¿Qué es reciclar?", a:"Es convertir materiales usados en nuevos productos para cuidar el planeta."},
+    {q:"¿En qué contenedor va el papel?", a:"En el contenedor azul."},
+    {q:"¿En qué contenedor va el plástico?", a:"En el contenedor amarillo."},
+    {q:"¿En qué contenedor va el vidrio?", a:"En el contenedor verde."},
+    {q:"Menciona un ejemplo de residuo orgánico.", a:"Restos de comida, cáscaras de frutas o verduras."},
+    {q:"¿Qué significa reducir?", a:"Usar menos productos para generar menos basura."},
+    {q:"¿Qué significa reutilizar?", a:"Volver a usar un objeto antes de tirarlo."},
+    {q:"¿Por qué es importante reciclar?", a:"Porque reduce la contaminación y protege el medio ambiente."},
+    {q:"¿Qué debemos hacer antes de reciclar un envase?", a:"Limpiarlo y quitar residuos de comida."},
+    {q:"Menciona una acción para cuidar el planeta.", a:"Separar la basura, ahorrar agua o usar menos plástico."}
+];
+
+let current = 0;
+let know = 0;
+let review = 0;
+let flipped = false;
+
+const card = document.getElementById("card");
+const question = document.getElementById("question");
+const answer = document.getElementById("answer");
+const buttons = document.getElementById("buttons");
+const nextBtn = document.getElementById("nextBtn");
+const results = document.getElementById("results");
+
+function loadCard(){
+    flipped = false;
+    card.classList.remove("flipped");
+    buttons.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    question.textContent = flashcards[current].q;
+    answer.textContent = flashcards[current].a;
+}
+
+card.addEventListener("click", function(){
+    if(!flipped){
+        card.classList.add("flipped");
+        flipped = true;
+        buttons.classList.remove("hidden");
+    }
+});
+
+function markAnswer(knew){
+    if(knew){
+        know++;
+    }else{
+        review++;
+    }
+    buttons.classList.add("hidden");
+    nextBtn.classList.remove("hidden");
+}
+
+function nextCard(){
+    current++;
+    if(current < flashcards.length){
+        loadCard();
+    }else{
+        showResults();
+    }
+}
+
+function showResults(){
+    document.querySelector(".card").classList.add("hidden");
+    buttons.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    results.innerHTML = `
+        <h2>🎉 ¡Juego terminado! 🎉</h2>
+        <p>✔️ Supiste: <strong>${know}</strong></p>
+        <p>📚 Necesitas repasar: <strong>${review}</strong></p>
+    `;
+}
+
+loadCard();
+</script>
+
+</body>
+</html>
