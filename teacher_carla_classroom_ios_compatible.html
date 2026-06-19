@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Carla Classroom" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Teacher Carla's Classroom - iPhone Compatible</title>
+  <style>
+    :root {
+      --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#64748b;
+      --primary:#4f46e5; --primary-dark:#3730a3; --accent:#f59e0b;
+      --green:#10b981; --red:#e11d48; --border:#e2e8f0;
+      --shadow:0 8px 24px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+    body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+    header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,#4f46e5,#2563eb);color:white;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;box-shadow:0 6px 20px rgba(37,99,235,.25)}
+    header h1{font-size:20px;margin:0 0 4px;font-weight:800;letter-spacing:.2px}
+    header p{margin:0;font-size:13px;opacity:.92}
+    .wrap{max-width:1100px;margin:0 auto;padding:14px}
+    .topbar{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+    .grid{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:850px){.grid{grid-template-columns:300px 1fr}.topbar{grid-template-columns:1fr 1fr}}
+    label{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+    select,input{width:100%;font-size:16px;border:1px solid var(--border);border-radius:14px;padding:12px;background:white;color:var(--text);outline:none}
+    select:focus,input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.14)}
+    h2{font-size:22px;margin:0 0 4px} h3{font-size:17px;margin:0 0 10px} h4{font-size:14px;margin:10px 0 6px;color:var(--muted)}
+    .badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;background:#eef2ff;color:#3730a3;margin-bottom:8px}
+    .reading{font-size:16px;line-height:1.62;background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:14px}
+    button{-webkit-tap-highlight-color:transparent;appearance:none;border:none;border-radius:14px;padding:13px 14px;font-size:16px;font-weight:800;background:var(--primary);color:white;box-shadow:0 4px 12px rgba(79,70,229,.20);cursor:pointer;width:100%;touch-action:manipulation}
+    button:active{transform:scale(.99);background:var(--primary-dark)}
+    .btn-secondary{background:#f1f5f9;color:#0f172a;box-shadow:none;border:1px solid var(--border)}
+    .btn-green{background:var(--green)} .btn-red{background:var(--red)} .btn-amber{background:var(--accent);color:#111827}
+    .actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px} @media(min-width:520px){.actions{grid-template-columns:1fr 1fr}}
+    .quiz-option{text-align:left;background:white;color:#334155;border:1px solid var(--border);box-shadow:none;margin:6px 0;font-weight:700}
+    .quiz-option.selected{background:#eef2ff;border-color:var(--primary);color:#3730a3}
+    .word-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:420px;overflow:auto;padding-right:2px}
+    @media(min-width:520px){.word-grid{grid-template-columns:repeat(3,1fr)}}
+    .word-card{background:#fffbeb;color:#78350f;border:1px solid #fde68a;box-shadow:none;min-height:74px;padding:10px}
+    .word-card span{display:block;font-size:12px;color:#92400e;font-weight:600;margin-top:4px}
+    .dict-list{max-height:280px;overflow:auto;display:grid;gap:8px}
+    .dict-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:10px}
+    .dict-item strong{font-size:15px} .dict-item small{display:block;color:var(--muted);margin-top:2px}
+    .mini{font-size:12px;padding:8px 10px;width:auto;min-width:44px;box-shadow:none}
+    .medals{display:flex;gap:6px;flex-wrap:wrap} .medal{font-size:19px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e2e8f0;opacity:.55} .medal.on{background:#f59e0b;opacity:1;box-shadow:0 0 0 3px #fef3c7}
+    .feedback{display:none;margin-top:10px;padding:12px;border-radius:14px;font-weight:800;text-align:center}
+    .feedback.ok{display:block;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+    .feedback.bad{display:block;background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+    .note{font-size:13px;color:var(--muted);line-height:1.5}
+    .footer-note{font-size:12px;text-align:center;color:#64748b;padding:12px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Teacher Carla's Classroom</h1>
+  <p>Versión compatible con iPhone/iPad • Sin librerías externas</p>
+</header>
+<div class="wrap">
+  <div class="topbar">
+    <div class="card" style="margin-bottom:0">
+      <label for="lessonSelect">Seleccionar lección</label>
+      <select id="lessonSelect"></select>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <label>Progreso</label>
+      <div id="progressText" class="note">0 de 20 medallas</div>
+      <div class="medals" id="medals"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <aside>
+      <div class="card">
+        <h3>Mini Dictionary</h3>
+        <input id="dictSearch" placeholder="Buscar palabra... Apple, Cat, lunes" autocomplete="off" />
+        <div class="dict-list" id="dictList" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Uso en iPhone</h3>
+        <p class="note">El audio solo funciona después de tocar un botón. Esto es normal en iOS/Safari.</p>
+        <button class="btn-secondary" onclick="resetProgress()">Reiniciar progreso</button>
+      </div>
+    </aside>
+    <main>
+      <section class="card">
+        <span class="badge" id="badge">Lesson 1</span>
+        <h2 id="lessonName">The Alphabet</h2>
+        <h3 id="readingTitle">Reading</h3>
+        <div class="reading" id="readingText"></div>
+        <div class="actions">
+          <button onclick="speakReading()">🔊 Leer historia</button>
+          <button class="btn-secondary" onclick="stopAudio()">⏹️ Detener audio</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Quick Quiz</h3>
+        <div id="quiz"></div>
+        <button class="btn-green" onclick="checkQuiz()">Enviar respuestas</button>
+        <div id="quizFeedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <h3>Listen & Repeat</h3>
+        <p class="note">Toca una tarjeta para escuchar la pronunciación.</p>
+        <div class="word-grid" id="wordGrid"></div>
+      </section>
+
+      <section class="card">
+        <h3 id="assessmentTitle">Self-Reflection</h3>
+        <p class="note" id="assessmentDesc"></p>
+        <input id="assessmentInput" placeholder="Escribe tu reflexión breve" />
+        <button class="btn-amber" style="margin-top:8px" onclick="saveReflection()">Guardar reflexión</button>
+        <div id="reflectionFeedback" class="feedback ok">✓ Reflexión guardada en este dispositivo.</div>
+      </section>
+    </main>
+  </div>
+  <div class="footer-note">Archivo HTML autocontenido. Para WhatsApp en iPhone se recomienda enviarlo dentro de un ZIP.</div>
+</div>
+<script>
+const lessonsData = [
+            {
+                id: 1,
+                name: "The Alphabet",
+                badge: "Lesson 1",
+                readingTitle: "Spelling Bee Champion",
+                readingText: "My name is Billy. Today is the big school spelling contest! My friend Sarah is spelling her favorite word 'HAPPY'. She says: H - A - P - P - Y. Perfect! Then it is my turn. Teacher Carla gives me the word 'JUMP'. I spell it slowly: J - U - M - P. We love spelling English words together!",
+                readingQuestions: [
+                    { q: "What is the girl's favorite word in the spelling contest?", a: ["JUMP", "HAPPY", "HELLO"], correct: 1 },
+                    { q: "How does Billy spell 'JUMP' correctly?", a: ["J - U - M - P", "G - U - M - P", "J - O - M - P"], correct: 0 }
+                ],
+                practiceWords: [
+                    { word: "A", detail: "as in Apple" },
+                    { word: "B", detail: "as in Butterfly" },
+                    { word: "C", detail: "as in Cat" },
+                    { word: "D", detail: "as in Dog" },
+                    { word: "E", detail: "as in Elephant" },
+                    { word: "F", detail: "as in Fish" },
+                    { word: "G", detail: "as in Gorilla" },
+                    { word: "H", detail: "as in Happy" },
+                    { word: "I", detail: "as in Ice Cream" },
+                    { word: "J", detail: "as in Jump" },
+                    { word: "K", detail: "as in Kangaroo" },
+                    { word: "L", detail: "as in Lion" },
+                    { word: "M", detail: "as in Monkey" },
+                    { word: "N", detail: "as in Nest" },
+                    { word: "O", detail: "as in Octopus" },
+                    { word: "P", detail: "as in Penguin" },
+                    { word: "Q", detail: "as in Queen" },
+                    { word: "R", detail: "as in Rabbit" },
+                    { word: "S", detail: "as in Star" },
+                    { word: "T", detail: "as in Turtle" },
+                    { word: "U", detail: "as in Unicorn" },
+                    { word: "V", detail: "as in Violin" },
+                    { word: "W", detail: "as in Wind" },
+                    { word: "X", detail: "as in X-ray" },
+                    { word: "Y", detail: "as in Yellow" },
+                    { word: "Z", detail: "as in Zebra" }
+                ],
+                gameType: "alphabet-speller",
+                assessmentTitle: "Alphabet Self-Reflective Column",
+                assessmentDesc: "List 5 English alphabet letters you found hard to pronounce. Say them 3 times with your teacher.",
+                medal: "Alphabet Pilot 🔤"
+            },
+            {
+                id: 2,
+                name: "Numbers",
+                badge: "Lesson 2",
+                readingTitle: "The Sweet Bakery Shop",
+                readingText: "I want to buy delicious cookies from Mrs. Carla's Bakery. One chocolate cookie is fifteen cents. I have ninety-eight cents in my small hand. I buy five cookies. The baker gives me nineteen cents of change. Math with English numbers is super fun!",
+                readingQuestions: [
+                    { q: "How much is one single chocolate cookie?", a: ["Nineteen cents", "Fifteen cents", "Ninety-eight cents"], correct: 1 },
+                    { q: "How many cookies does the child buy?", a: ["Five", "Three", "Twelve"], correct: 0 }
+                ],
+                practiceWords: [
+                    { word: "One", detail: "1" },
+                    { word: "Two", detail: "2" },
+                    { word: "Three", detail: "3" },
+                    { word: "Four", detail: "4" },
+                    { word: "Five", detail: "5" },
+                    { word: "Eight", detail: "8" },
+                    { word: "Ten", detail: "10" },
+                    { word: "Eleven", detail: "11" },
+                    { word: "Twelve", detail: "12" },
+                    { word: "Thirteen", detail: "13" },
+                    { word: "Fifteen", detail: "15" },
+                    { word: "Nineteen", detail: "19" },
+                    { word: "Twenty", detail: "20" },
+                    { word: "Thirty", detail: "30" },
+                    { word: "Forty-five", detail: "45" },
+                    { word: "Fifty", detail: "50" },
+                    { word: "Seventy-one", detail: "71" },
+                    { word: "Ninety-eight", detail: "98" },
+                    { word: "One Hundred", detail: "100" }
+                ],
+                gameType: "number-matcher",
+                assessmentTitle: "Number Inventory Checklist",
+                assessmentDesc: "Count all the windows and desks in your classroom in English. Write down the numbers.",
+                medal: "Number Ninja 🔢"
+            },
+            {
+                id: 3,
+                name: "Personal Pronouns",
+                badge: "Lesson 3",
+                readingTitle: "A Day in the Green Park",
+                readingText: "Look at the playground! They are playing soccer. He is the goalkeeper, and she is the striker. We are cheering for them from the bench. It is a sunny day. I love hanging out with my friends because we are a great team.",
+                readingQuestions: [
+                    { q: "Which pronoun do we use for the sunny day?", a: ["He", "She", "It"], correct: 2 },
+                    { q: "What are the boys and girls doing in the park?", a: ["They are playing soccer", "We are eating popcorn", "She is sleeping"], correct: 0 }
+                ],
+                practiceWords: [
+                    { word: "I", detail: "Myself" },
+                    { word: "You", detail: "The person listening" },
+                    { word: "He", detail: "A boy or man" },
+                    { word: "She", detail: "A girl or woman" },
+                    { word: "It", detail: "An object or animal" },
+                    { word: "We", detail: "Me and others" },
+                    { word: "They", detail: "Group of people" }
+                ],
+                gameType: "pronoun-target",
+                assessmentTitle: "Pronoun Replacement Check",
+                assessmentDesc: "Find 3 objects in the classroom. Use 'It' or 'They' to describe them to your partner.",
+                medal: "Pronoun Ranger 👤"
+            },
+            {
+                id: 4,
+                name: "Verb Be",
+                badge: "Lesson 4",
+                readingTitle: "The Global Classroom",
+                readingText: "We are at the international language academy. I am from Mexico. My teacher is Canadian. She is friendly. The classroom is big and clean. Many classmates are here today. They are very happy to study with Teacher Carla.",
+                readingQuestions: [
+                    { q: "Where is the student narrator from?", a: ["Canada", "Mexico", "The United States"], correct: 1 },
+                    { q: "Which form of the Verb Be goes with 'They'?", a: ["Am", "Is", "Are"], correct: 2 }
+                ],
+                practiceWords: [
+                    { word: "I am", detail: "I am happy" },
+                    { word: "You are", detail: "You are smart" },
+                    { word: "He is", detail: "He is young" },
+                    { word: "She is", detail: "She is nice" },
+                    { word: "It is", detail: "It is cold" },
+                    { word: "We are", detail: "We are ready" },
+                    { word: "They are", detail: "They are here" }
+                ],
+                gameType: "verb-be-fill",
+                assessmentTitle: "Verb Be Masterclass",
+                assessmentDesc: "Write down three affirmative sentences about yourself and your classmates using 'am', 'is', and 'are'.",
+                medal: "Grammar Guru ⭐️"
+            },
+            {
+                id: 5,
+                name: "Seasons of the Year",
+                badge: "Lesson 5",
+                readingTitle: "The Four Beautiful Seasons",
+                readingText: "In my country, we experience four seasons. Spring is fresh and flowers bloom. Summer is very hot, so families go to the beach. Autumn brings crisp winds and beautiful brown leaves. In winter, it is freezing cold and we wear heavy jackets.",
+                readingQuestions: [
+                    { q: "In which season do flowers bloom?", a: ["Autumn", "Winter", "Spring"], correct: 2 },
+                    { q: "What do people wear in the winter?", a: ["Heavy jackets", "T-shirts", "Swimsuits"], correct: 0 }
+                ],
+                practiceWords: [
+                    { word: "Spring", detail: "Warm & Flowers" },
+                    { word: "Summer", detail: "Hot & Sunny" },
+                    { word: "Autumn", detail: "Leaves Falling" },
+                    { word: "Winter", detail: "Cold & Snow" }
+                ],
+                gameType: "seasons-match",
+                assessmentTitle: "Seasonal Dress Up Guide",
+                assessmentDesc: "Draw a person prepared for your favorite season. Describe the clothes they are wearing in English.",
+                medal: "Climate Expert ☀️"
+            },
+            {
+                id: 6,
+                name: "Months of the Year",
+                badge: "Lesson 6",
+                readingTitle: "A Year of Celebrations",
+                readingText: "Every single month has a unique celebration. January is the start of the year. My birthday is in May when the weather is warm and beautiful. In October, many kids wear costumes. December is famous for holidays and cozy winter dinners.",
+                readingQuestions: [
+                    { q: "When is the narrator's birthday?", a: ["January", "May", "December"], correct: 1 },
+                    { q: "Which month is well known for costumes and pumpkins?", a: ["October", "May", "December"], correct: 0 }
+                ],
+                practiceWords: [
+                    { word: "January", detail: "Month 1" },
+                    { word: "February", detail: "Month 2" },
+                    { word: "May", detail: "Month 5" },
+                    { word: "June", detail: "Month 6" },
+                    { word: "August", detail: "Month 8" },
+                    { word: "October", detail: "Month 10" },
+                    { word: "December", detail: "Month 12" }
+                ],
+                gameType: "month-sequencer",
+                assessmentTitle: "Month Chronology Check",
+                assessmentDesc: "Spell the name of current month, the previous month, and the next month on paper.",
+                medal: "Time Traveler 📅"
+            },
+            {
+                id: 7,
+                name: "Days of the Week",
+                badge: "Lesson 7",
+                readingTitle: "Weekly Student Routine",
+                readingText: "Monday is the first day of school. On Wednesday, I play tennis with my school team. Friday is my absolute favorite day because the weekend is starting! On Saturday and Sunday, I relax at home and play fun video games with my brother.",
+                readingQuestions: [
+                    { q: "What does the narrator do on Wednesdays?", a: ["Relax at home", "Play tennis", "Start school"], correct: 1 },
+                    { q: "Which days are considered the weekend?", a: ["Monday and Tuesday", "Wednesday and Thursday", "Saturday and Sunday"], correct: 2 }
+                ],
+                practiceWords: [
+                    { word: "Monday", detail: "Day 1" },
+                    { word: "Tuesday", detail: "Day 2" },
+                    { word: "Wednesday", detail: "Day 3" },
+                    { word: "Thursday", detail: "Day 4" },
+                    { word: "Friday", detail: "Day 5" },
+                    { word: "Saturday", detail: "Day 6" },
+                    { word: "Sunday", detail: "Day 7" }
+                ],
+                gameType: "days-sorter",
+                assessmentTitle: "Weekly Calendar Master",
+                assessmentDesc: "Ask 3 classmates what their favorite day of the week is and why.",
+                medal: "Calendar Pilot 🗓️"
+            },
+            {
+                id: 8,
+                name: "Ordinal Numbers & Dates",
+                badge: "Lesson 8",
+                readingTitle: "The History Calendar",
+                readingText: "In our history lesson, we learn about great historical events. My teacher asks: 'When is Mexican Independence Day?' Juan answers: 'It is on September sixteenth.' Then we learn that the American Independence Day is on July fourth. We always use ordinal numbers for calendar dates!",
+                readingQuestions: [
+                    { q: "When is Mexican Independence Day?", a: ["September sixteenth", "July fourth", "January first"], correct: 0 },
+                    { q: "What numbers do we use for calendar dates in English?", a: ["Cardinal numbers", "Ordinal numbers", "Roman numbers"], correct: 1 }
+                ],
+                practiceWords: [
+                    { word: "First", detail: "1st" },
+                    { word: "Second", detail: "2nd" },
+                    { word: "Third", detail: "3rd" },
+                    { word: "Fourth", detail: "4th" },
+                    { word: "Fifth", detail: "5th" },
+                    { word: "Sixth", detail: "6th" },
+                    { word: "Seventh", detail: "7th" },
+                    { word: "Eighth", detail: "8th" },
+                    { word: "Ninth", detail: "9th" },
+                    { word: "Tenth", detail: "10th" },
+                    { word: "Twelfth", detail: "12th" },
+                    { word: "Sixteenth", detail: "16th" },
+                    { word: "Twentieth", detail: "20th" },
+                    { word: "Twenty-first", detail: "21st" },
+                    { word: "Thirtieth", detail: "30th" },
+                    { word: "Thirty-first", detail: "31st" }
+                ],
+                gameType: "ordinal-matching",
+                assessmentTitle: "Birthday Celebration Log",
+                assessmentDesc: "Write down your official birthday date using month + ordinal number formatting (e.g., 'May 12th').",
+                medal: "History Seeker 🎖️"
+            },
+            {
+                id: 9,
+                name: "Question Words",
+                badge: "Lesson 9",
+                readingTitle: "The Kid Reporter",
+                readingText: "Emma is a school reporter. She is interviewing a famous soccer player. She asks: 'Where are you from?' The player answers: 'I am from London.' Emma asks: 'When is your next match?' He answers: 'On Saturday.' Finally, Emma asks: 'Who is your hero?' He answers: 'My father.'",
+                readingQuestions: [
+                    { q: "Which word does Emma use to ask about place?", a: ["When", "Where", "Who"], correct: 1 },
+                    { q: "Who is the soccer player's hero?", a: ["His coach", "His father", "His friend"], correct: 1 }
+                ],
+                practiceWords: [
+                    { word: "Who", detail: "Asks about person" },
+                    { word: "What", detail: "Asks about thing" },
+                    { word: "Where", detail: "Asks about location" },
+                    { word: "When", detail: "Asks about time" },
+                    { word: "Why", detail: "Asks about reason" },
+                    { word: "How", detail: "Asks about manner" }
+                ],
+                gameType: "question-investigator",
+                assessmentTitle: "Interrogation Game",
+                assessmentDesc: "Create 3 question cards using Who, What, and Where. Ask your partner to answer them.",
+                medal: "Curious Mind 🔍"
+            },
+            {
+                id: 10,
+                name: "Do and Does",
+                badge: "Lesson 10",
+                readingTitle: "My Brother's Morning Habits",
+                readingText: "My athletic brother Mark lives a healthy life. He does exercise every single morning. He does not eat junk food. I also try my best, but I do not wake up early. Do you practice sports? Does your sister eat green vegetables?",
+                readingQuestions: [
+                    { q: "What does Mark do every single morning?", a: ["He eats fast food", "He does exercise", "He sleeps late"], correct: 1 },
+                    { q: "Which auxiliary word matches 'your sister' (she)?", a: ["Do", "Does", "Are"], correct: 1 }
+                ],
+                practiceWords: [
+                    { word: "I do", detail: "I do my homework" },
+                    { word: "You do", detail: "You do a good job" },
+                    { word: "He does", detail: "He does exercise" },
+                    { word: "She does", detail: "She does chores" },
+                    { word: "It does", detail: "It does work" },
+                    { word: "We do", detail: "We do play games" },
+                    { word: "They do", detail: "They do like sports" }
+                ],
+                gameType: "do-does-selector",
+                assessmentTitle: "Do / Does Sentence Creator",
+                assessmentDesc: "Write 1 question with 'Do' and 1 question with 'Does' for a pet or animal.",
+                medal: "Action Builder ⚡️"
+            },
+            {
+                id: 11,
+                name: "Parts of the Body",
+                badge: "Lesson 11",
+                readingTitle: "A Visit to the Doctor",
+                readingText: "Today, the friendly clinic doctor checks my health. He looks at my eyes, ears, and throat. My legs are a bit sore because I ran a long race yesterday. He advises me: 'Eat fresh fruits to help your strong heart, and rest your physical body.'",
+                readingQuestions: [
+                    { q: "Why are the patient's legs sore?", a: ["He fell from a tree", "He ran a long race", "He did not stretch"], correct: 1 },
+                    { q: "What organ does the doctor say we should help by eating fresh fruits?", a: ["Our strong heart", "Our sore legs", "Our ears"], correct: 0 }
+                ],
+                practiceWords: [
+                    { word: "Head", detail: "Top of body" },
+                    { word: "Hair", detail: "On top of head" },
+                    { word: "Face", detail: "Front of head" },
+                    { word: "Eyes", detail: "Used to see" },
+                    { word: "Ears", detail: "Used to hear" },
+                    { word: "Nose", detail: "Used to smell" },
+                    { word: "Mouth", detail: "Used to eat & speak" },
+                    { word: "Teeth", detail: "Inside the mouth" },
+                    { word: "Neck", detail: "Supports the head" },
+                    { word: "Shoulders", detail: "Join neck & arms" },
+                    { word: "Arms", detail: "Upper limbs" },
+                    { word: "Elbows", detail: "Middle of arm" },
+                    { word: "Hands", detail: "Used to hold items" },
+                    { word: "Fingers", detail: "Five on each hand" },
+                    { word: "Stomach", detail: "Where food goes" },
+                    { word: "Legs", detail: "Used to walk" },
+                    { word: "Knees", detail: "Middle of leg" },
+                    { word: "Toes", detail: "End of feet" },
+                    { word: "Heart", detail: "Pumps blood" },
+                    { word: "Brain", detail: "Used to think" }
+                ],
+                gameType: "body-tagger",
+                assessmentTitle: "Simon Says Challenge",
+                assessmentDesc: "Play Simon Says touching your head, shoulders, knees, and toes with your classmate.",
+                medal: "Anatomy Chief 🏃"
+            },
+            {
+                id: 12,
+                name: "Demonstrative Pronouns",
+                badge: "Lesson 12",
+                readingTitle: "A Fun Garage Sale",
+                readingText: "Welcome to our weekend garage sale! Look at this camera in my hand; it is vintage. And those books on the far table are cheap. This shirt here is five dollars, but that leather jacket hanging far away is fifty dollars.",
+                readingQuestions: [
+                    { q: "Where are the cheap books located?", a: ["In the narrator's hand", "On the far table", "Inside a box"], correct: 1 },
+                    { q: "Which word do we use for singular objects that are close to us?", a: ["This", "That", "Those"], correct: 0 }
+                ],
+                practiceWords: [
+                    { word: "This", detail: "Singular, Near" },
+                    { word: "That", detail: "Singular, Far" },
+                    { word: "These", detail: "Plural, Near" },
+                    { word: "Those", detail: "Plural, Far" }
+                ],
+                gameType: "demonstrative-near-far",
+                assessmentTitle: "Demonstrative Hunt",
+                assessmentDesc: "Point to a close desk saying 'this' and a far board saying 'that'. Show your teacher.",
+                medal: "Space Explorer 🚀"
+            },
+            {
+                id: 13,
+                name: "Comparatives & Superlatives",
+                badge: "Lesson 13",
+                readingTitle: "The Smart Tech Decision",
+                readingText: "I want to buy a new tablet. The Red tablet is larger than the Blue tablet. However, the Blue tablet is faster than the Red one. The Green tablet is the cheapest of all three, but the Red tablet has the best screen quality.",
+                readingQuestions: [
+                    { q: "Which tablet is the cheapest of all?", a: ["Red tablet", "Blue tablet", "Green tablet"], correct: 2 },
+                    { q: "The Red tablet is ______ than the Blue tablet.", a: ["Larger", "Cheaper", "Smaller"], correct: 0 }
+                ],
+                practiceWords: [
+                    { word: "Fast", detail: "Normal adjective" },
+                    { word: "Faster", detail: "Comparative (2 things)" },
+                    { word: "The Fastest", detail: "Superlative (All things)" },
+                    { word: "Cheap", detail: "Low price" },
+                    { word: "Cheaper", detail: "Comparative" },
+                    { word: "The Cheapest", detail: "Superlative" },
+                    { word: "Better", detail: "Comparative of Good" },
+                    { word: "The Best", detail: "Superlative of Good" }
+                ],
+                gameType: "comparative-jigsaw",
+                assessmentTitle: "Family Comparison Cards",
+                assessmentDesc: "Compare the heights of 3 family members using 'taller than' and 'the tallest'.",
+                medal: "Scale Master ⚖️"
+            },
+            {
+                id: 14,
+                name: "The Clock",
+                badge: "Lesson 14",
+                readingTitle: "A Busy School Routine",
+                readingText: "My school day starts early at eight o'clock in the morning. We have a recess break at a quarter past ten. Lunchtime is at twelve thirty. Finally, the school day ends at ten minutes to three. I must hurry so I do not miss the yellow bus!",
+                readingQuestions: [
+                    { q: "At what time does the school day start?", a: ["8:00 AM", "10:15 AM", "12:30 PM"], correct: 0 },
+                    { q: "When is the recess break?", a: ["Twelve thirty", "A quarter past ten", "Ten to three"], correct: 1 }
+                ],
+                practiceWords: [
+                    { word: "Eight o'clock", detail: "8:00" },
+                    { word: "Quarter past ten", detail: "10:15" },
+                    { word: "Twelve thirty", detail: "12:30" },
+                    { word: "Quarter to three", detail: "2:45" },
+                    { word: "Half past five", detail: "5:30" },
+                    { word: "Ten to three", detail: "2:50" }
+                ],
+                gameType: "clock-matcher",
+                assessmentTitle: "Time Table Planner",
+                assessmentDesc: "Write down the times you eat breakfast, lunch, and dinner using o'clock and half past.",
+                medal: "Clock Master ⏰"
+            },
+            {
+                id: 15,
+                name: "Jobs & Occupations",
+                badge: "Lesson 15",
+                readingTitle: "Helpers in My Town",
+                readingText: "There are many great occupations in my community. Mr. Miller is a firefighter; he protects families and buildings. Mrs. Hill is a dedicated nurse. My smart aunt is a computer programmer; she writes modern software code. Every single job is important!",
+                readingQuestions: [
+                    { q: "What is the profession of Mr. Miller?", a: ["Nurse", "Firefighter", "Programmer"], correct: 1 },
+                    { q: "Who is the computer programmer in the family?", a: ["The narrator's father", "The narrator's aunt", "Mrs. Hill"], correct: 1 }
+                ],
+                practiceWords: [
+                    { word: "Teacher", detail: "Teaches students" },
+                    { word: "Doctor", detail: "Heals sick people" },
+                    { word: "Nurse", detail: "Helps patients" },
+                    { word: "Dentist", detail: "Heals your teeth" },
+                    { word: "Firefighter", detail: "Puts out fires" },
+                    { word: "Police Officer", detail: "Keeps people safe" },
+                    { word: "Chef", detail: "Cooks delicious food" },
+                    { word: "Baker", detail: "Bakes bread & cakes" },
+                    { word: "Pilot", detail: "Flies airplanes" },
+                    { word: "Astronaut", detail: "Explores outer space" },
+                    { word: "Farmer", detail: "Grows crops & fruits" },
+                    { word: "Artist", detail: "Paints & draws" },
+                    { word: "Singer", detail: "Sings beautiful songs" },
+                    { word: "Actor", detail: "Performs in movies" },
+                    { word: "Programmer", detail: "Writes software code" },
+                    { word: "Engineer", detail: "Builds roads & bridges" },
+                    { word: "Scientist", detail: "Does experiments" }
+                ],
+                gameType: "jobs-jeopardy",
+                assessmentTitle: "Dream Job Card",
+                assessmentDesc: "Write 2 sentences about what job you want to do in the future and what you will do.",
+                medal: "Future Leader 💼"
+            },
+            {
+                id: 16,
+                name: "Prepositions of Place",
+                badge: "Lesson 16",
+                readingTitle: "Where is My Lost Puppy?",
+                readingText: "I cannot find my playful puppy, Buster. Let's look! Is he under the wooden desk? No. Is he behind the living room curtain? No. Look! He is sleeping peacefully inside the laundry basket, next to his chew toy. What a cute place to sleep!",
+                readingQuestions: [
+                    { q: "Where does the narrator find the puppy sleeping?", a: ["Under the wooden desk", "Inside the laundry basket", "Behind the curtain"], correct: 1 },
+                    { q: "Which preposition describes the puppy's location relative to his chew toy?", a: ["Under", "Next to", "Behind"], correct: 1 }
+                ],
+                practiceWords: [
+                    { word: "In", detail: "Inside a container" },
+                    { word: "On", detail: "On top of a surface" },
+                    { word: "Under", detail: "Below an object" },
+                    { word: "Next to", detail: "Beside something" },
+                    { word: "Behind", detail: "At the back of" },
+                    { word: "In front of", detail: "Facing something" }
+                ],
+                gameType: "prepositions-visualizer",
+                assessmentTitle: "Desk Map Sketch",
+                assessmentDesc: "Place an eraser on your notebook, a pencil under it, and tell your partner their locations.",
+                medal: "Map Navigator 📍"
+            },
+            {
+                id: 17,
+                name: "Nationalities & Countries",
+                badge: "Lesson 17",
+                readingTitle: "The International Fair",
+                readingText: "The city school fair is full of families from different nations. Kenji is from Japan; he is Japanese. Pedro is from Brazil; he is Brazilian. They are chatting with a fast runner from Canada who is proud to be Canadian. It is a fantastic celebration of global culture!",
+                readingQuestions: [
+                    { q: "Where is Kenji originally from?", a: ["Brazil", "Japan", "Canada"], correct: 1 },
+                    { q: "What nationality is Pedro?", a: ["Canadian", "Japanese", "Brazilian"], correct: 2 }
+                ],
+                practiceWords: [
+                    { word: "Mexico", detail: "Mexican nationality" },
+                    { word: "United States", detail: "American nationality" },
+                    { word: "Canada", detail: "Canadian nationality" },
+                    { word: "Brazil", detail: "Brazilian nationality" },
+                    { word: "Colombia", detail: "Colombian nationality" },
+                    { word: "Spain", detail: "Spanish nationality" },
+                    { word: "France", detail: "French nationality" },
+                    { word: "Italy", detail: "Italian nationality" },
+                    { word: "Germany", detail: "German nationality" },
+                    { word: "United Kingdom", detail: "British nationality" },
+                    { word: "Japan", detail: "Japanese nationality" },
+                    { word: "China", detail: "Chinese nationality" },
+                    { word: "Australia", detail: "Australian nationality" },
+                    { word: "Egypt", detail: "Egyptian nationality" }
+                ],
+                gameType: "country-nationality-linker",
+                assessmentTitle: "World Citizenship Profile",
+                assessmentDesc: "Pick a country you want to visit. Write down its name and corresponding nationality.",
+                medal: "Global Citizen 🌎"
+            },
+            {
+                id: 18,
+                name: "There is and There are",
+                badge: "Lesson 18",
+                readingTitle: "Touring the City Central Park",
+                readingText: "Our city park is a wonderful place. There is a clean blue lake in the center. There are many tall green trees where squirrels live. There is a small ice cream kiosk. In the afternoon, there are several children playing volleyball.",
+                readingQuestions: [
+                    { q: "Which structure do we use for the single clean blue lake (singular)?", a: ["There are", "There is", "There am"], correct: 1 },
+                    { q: "What plural things are mentioned in the park?", a: ["Volleyball nets", "Children and tall trees", "Boats on the lake"], correct: 1 }
+                ],
+                practiceWords: [
+                    { word: "There is a", detail: "Singular count noun" },
+                    { word: "There are some", detail: "Plural noun" },
+                    { word: "There is an", detail: "Singular with vowel sound" },
+                    { word: "There are many", detail: "Plural count noun (large amount)" }
+                ],
+                gameType: "existential-matcher",
+                assessmentTitle: "Room Inventory Audit",
+                assessmentDesc: "Count items in your pencil case. Write 2 sentences with 'There is' and 2 with 'There are'.",
+                medal: "City Surveyor 🏢"
+            },
+            {
+                id: 19,
+                name: "Can",
+                badge: "Lesson 19",
+                readingTitle: "The School Talent Show",
+                readingText: "Today are the open trials for the annual talent show. Sophia can play the violin beautifully. Lucas cannot sing well, but he can dance breakdance. I cannot perform magic tricks, but I can write original short poems. We all have amazing skills!",
+                readingQuestions: [
+                    { q: "What special musical ability does Sophia have?", a: ["She can sing", "She can play the violin", "She can write poems"], correct: 1 },
+                    { q: "Does the narrator perform magic tricks?", a: ["Yes, he can", "No, he cannot", "Yes, but poorly"], correct: 1 }
+                ],
+                practiceWords: [
+                    { word: "I can run", detail: "Ability" },
+                    { word: "He can cook", detail: "Ability" },
+                    { word: "She can't swim", detail: "No ability" },
+                    { word: "We can dance", detail: "Ability" },
+                    { word: "Can you sing?", detail: "Question" }
+                ],
+                gameType: "can-sentence-builder",
+                assessmentTitle: "Abilities Contract",
+                assessmentDesc: "Write down 3 things you CAN do physically, and 2 things you CAN'T do yet but want to learn.",
+                medal: "Super Achiever 💪"
+            },
+            {
+                id: 20,
+                name: "Plural Nouns",
+                badge: "Lesson 20",
+                readingTitle: "A Visit to the Animal Farm",
+                readingText: "Yesterday, my uncle took me to his organic farm. I saw four cute puppies running. There were many tiny mice eating grain. Two tall men were feeding the chickens. I discovered that English animals sometimes have irregular plural names!",
+                readingQuestions: [
+                    { q: "What is the correct plural form of the singular word 'mouse'?", a: ["Mouses", "Mice", "Mices"], correct: 1 },
+                    { q: "Which plural form is irregular?", a: ["Puppies", "Men", "Chickens"], correct: 1 }
+                ],
+                practiceWords: [
+                    { word: "Cats", detail: "Plural of Cat" },
+                    { word: "Boxes", detail: "Plural of Box" },
+                    { word: "Babies", detail: "Plural of Baby" },
+                    { word: "Men", detail: "Plural of Man (Irregular)" },
+                    { word: "Women", detail: "Plural of Woman (Irregular)" },
+                    { word: "Children", detail: "Plural of Child (Irregular)" },
+                    { word: "Mice", detail: "Plural of Mouse (Irregular)" }
+                ],
+                gameType: "plural-irregular-catcher",
+                assessmentTitle: "Irregular Plural Hunting",
+                assessmentDesc: "Locate and correct 3 wrong plural forms (like 'childs' or 'mouses') on your workspace blackboard.",
+                medal: "Plural Wizard 👥"
+            }
+        ];
+const dictionaryDatabase = [
+            { eng: "Apple", esp: "manzana", category: "Alphabet" },
+            { eng: "Elephant", esp: "elefante", category: "Alphabet" },
+            { eng: "Ice Cream", esp: "helado", category: "Alphabet" },
+            { eng: "Octopus", esp: "pulpo", category: "Alphabet" },
+            { eng: "Unicorn", esp: "unicornio", category: "Alphabet" },
+            { eng: "Happy", esp: "feliz", category: "Alphabet" },
+            { eng: "Jump", esp: "saltar", category: "Alphabet" },
+            { eng: "One", esp: "uno", category: "Numbers" },
+            { eng: "Two", esp: "dos", category: "Numbers" },
+            { eng: "Three", esp: "tres", category: "Numbers" },
+            { eng: "Four", esp: "cuatro", category: "Numbers" },
+            { eng: "Five", esp: "cinco", category: "Numbers" },
+            { eng: "Twelve", esp: "doce", category: "Numbers" },
+            { eng: "Fifteen", esp: "quince", category: "Numbers" },
+            { eng: "Nineteen", esp: "diecinueve", category: "Numbers" },
+            { eng: "One Hundred", esp: "cien", category: "Numbers" },
+            { eng: "I", esp: "yo", category: "Pronouns" },
+            { eng: "You", esp: "tú / ustedes", category: "Pronouns" },
+            { eng: "He", esp: "él", category: "Pronouns" },
+            { eng: "She", esp: "ella", category: "Pronouns" },
+            { eng: "It", esp: "eso (objeto/animal)", category: "Pronouns" },
+            { eng: "We", esp: "nosotros", category: "Pronouns" },
+            { eng: "They", esp: "ellos/ellas", category: "Pronouns" },
+            { eng: "Am", esp: "soy / estoy", category: "Verb Be" },
+            { eng: "Is", esp: "es / está", category: "Verb Be" },
+            { eng: "Are", esp: "somos / son / están", category: "Verb Be" },
+            { eng: "Spring", esp: "primavera", category: "Seasons" },
+            { eng: "Summer", esp: "verano", category: "Seasons" },
+            { eng: "Autumn", esp: "otoño", category: "Seasons" },
+            { eng: "Winter", esp: "invierno", category: "Seasons" },
+            { eng: "January", esp: "enero", category: "Months" },
+            { eng: "May", esp: "mayo", category: "Months" },
+            { eng: "December", esp: "diciembre", category: "Months" },
+            { eng: "Monday", esp: "lunes", category: "Days" },
+            { eng: "Friday", esp: "viernes", category: "Days" },
+            { eng: "Saturday", esp: "sábado", category: "Days" },
+            { eng: "Sunday", esp: "domingo", category: "Days" },
+            { eng: "First", esp: "primero", category: "Dates" },
+            { eng: "Second", esp: "segundo", category: "Dates" },
+            { eng: "Third", esp: "tercero", category: "Dates" },
+            { eng: "Who", esp: "quién", category: "Questions" },
+            { eng: "What", esp: "qué", category: "Questions" },
+            { eng: "Where", esp: "dónde", category: "Questions" },
+            { eng: "When", esp: "cuándo", category: "Questions" },
+            { eng: "Why", esp: "por qué", category: "Questions" },
+            { eng: "How", esp: "cómo", category: "Questions" },
+            { eng: "Do / Does", esp: "auxiliar de acción", category: "Do/Does" },
+            { eng: "Head", esp: "cabeza", category: "Body Parts" },
+            { eng: "Eyes", esp: "ojos", category: "Body Parts" },
+            { eng: "Ears", esp: "orejas", category: "Body Parts" },
+            { eng: "Hands", esp: "manos", category: "Body Parts" },
+            { eng: "Legs", esp: "piernas", category: "Body Parts" },
+            { eng: "Heart", esp: "corazón", category: "Body Parts" },
+            { eng: "This", esp: "este / esta", category: "Demonstratives" },
+            { eng: "That", esp: "ese / esa / aquel", category: "Demonstratives" },
+            { eng: "These", esp: "estos / estas", category: "Demonstratives" },
+            { eng: "Those", esp: "esos / esas / aquellos", category: "Demonstratives" },
+            { eng: "Fast", esp: "rápido", category: "Comparatives" },
+            { eng: "Cheap", esp: "barato", category: "Comparatives" },
+            { eng: "Better", esp: "mejor", category: "Comparatives" },
+            { eng: "Clock", esp: "reloj", category: "The Clock" },
+            { eng: "Teacher", esp: "maestro/a", category: "Jobs" },
+            { eng: "Doctor", esp: "médico/a", category: "Jobs" },
+            { eng: "Nurse", esp: "enfermero/a", category: "Jobs" },
+            { eng: "Firefighter", esp: "bombero", category: "Jobs" },
+            { eng: "Pilot", esp: "piloto", category: "Jobs" },
+            { eng: "In", esp: "dentro de", category: "Prepositions" },
+            { eng: "On", esp: "sobre", category: "Prepositions" },
+            { eng: "Under", esp: "debajo de", category: "Prepositions" },
+            { eng: "Next to", esp: "al lado de", category: "Prepositions" },
+            { eng: "Behind", esp: "detrás de", category: "Prepositions" },
+            { eng: "Country", esp: "país", category: "Nationalities" },
+            { eng: "Nationality", esp: "nacionalidad", category: "Nationalities" },
+            { eng: "There is", esp: "hay (singular)", category: "There is/are" },
+            { eng: "There are", esp: "hay (plural)", category: "There is/are" },
+            { eng: "Can", esp: "poder (habilidad)", category: "Can" },
+            { eng: "Mice", esp: "ratones", category: "Plurals" },
+            { eng: "Children", esp: "niños", category: "Plurals" }
+        ];
+let currentLessonId = Number(localStorage.getItem('cc_currentLesson') || 1);
+let selected = {};
+let earnedMedals = JSON.parse(localStorage.getItem('cc_medals') || '{}');
+
+function saveState(){
+  localStorage.setItem('cc_currentLesson', String(currentLessonId));
+  localStorage.setItem('cc_medals', JSON.stringify(earnedMedals));
+}
+function qs(id){return document.getElementById(id)}
+function init(){
+  const sel=qs('lessonSelect'); sel.innerHTML='';
+  lessonsData.forEach(l=>{ const op=document.createElement('option'); op.value=l.id; op.textContent=l.id+'. '+l.name; sel.appendChild(op); });
+  sel.value=currentLessonId;
+  sel.addEventListener('change',()=>{ stopAudio(); currentLessonId=Number(sel.value); selected={}; saveState(); renderLesson(); });
+  qs('dictSearch').addEventListener('input', renderDictionary);
+  renderLesson(); renderDictionary(); renderMedals();
+}
+function renderLesson(){
+  const l=lessonsData.find(x=>x.id===currentLessonId) || lessonsData[0];
+  qs('badge').textContent=l.badge; qs('lessonName').textContent=l.name; qs('readingTitle').textContent=l.readingTitle; qs('readingText').textContent=l.readingText;
+  qs('assessmentTitle').textContent=l.assessmentTitle; qs('assessmentDesc').textContent=l.assessmentDesc; qs('assessmentInput').value=''; qs('reflectionFeedback').style.display='none';
+  selected={}; qs('quizFeedback').className='feedback'; qs('quizFeedback').textContent='';
+  const quiz=qs('quiz'); quiz.innerHTML='';
+  l.readingQuestions.forEach((q, qi)=>{
+    const box=document.createElement('div'); box.className='card'; box.style.boxShadow='none'; box.style.marginBottom='10px'; box.style.padding='12px';
+    const p=document.createElement('p'); p.innerHTML='<strong>'+(qi+1)+'.</strong> '+q.q; p.style.margin='0 0 8px'; box.appendChild(p);
+    q.a.forEach((ans, ai)=>{ const b=document.createElement('button'); b.className='quiz-option'; b.textContent=ans; b.onclick=()=>selectQuiz(qi,ai,b); box.appendChild(b); });
+    quiz.appendChild(box);
+  });
+  const grid=qs('wordGrid'); grid.innerHTML='';
+  l.practiceWords.forEach(w=>{ const b=document.createElement('button'); b.className='word-card'; b.innerHTML='🔊 '+escapeHtml(w.word)+'<span>'+escapeHtml(w.detail)+'</span>'; b.onclick=()=>speak(w.word); grid.appendChild(b); });
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+function selectQuiz(qi, ai, btn){
+  selected[qi]=ai;
+  const parent=btn.parentElement; [...parent.querySelectorAll('button')].forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function checkQuiz(){
+  const l=lessonsData.find(x=>x.id===currentLessonId); const fb=qs('quizFeedback');
+  if(l.readingQuestions.some((_,i)=>selected[i]===undefined)){ fb.className='feedback bad'; fb.textContent='⚠️ Responde todas las preguntas primero.'; return; }
+  const ok=l.readingQuestions.every((q,i)=>selected[i]===q.correct);
+  if(ok){ fb.className='feedback ok'; fb.textContent='🎉 Correcto. Ganaste la medalla: '+l.medal; earnedMedals[l.id]=true; saveState(); renderMedals(); speak('Fantastic! You earned a medal!'); }
+  else { fb.className='feedback bad'; fb.textContent='❌ Revisa la lectura e intenta otra vez.'; }
+}
+function renderMedals(){
+  const total=Object.keys(earnedMedals).length; qs('progressText').textContent=total+' de '+lessonsData.length+' medallas';
+  const m=qs('medals'); m.innerHTML=''; lessonsData.forEach(l=>{ const d=document.createElement('div'); d.className='medal '+(earnedMedals[l.id]?'on':''); d.title=earnedMedals[l.id]?l.medal:'Bloqueada'; d.textContent=earnedMedals[l.id]?'🏅':'🔒'; m.appendChild(d); });
+}
+function renderDictionary(){
+  const q=qs('dictSearch').value.trim().toLowerCase(); const list= q ? dictionaryDatabase.filter(w=>w.eng.toLowerCase().includes(q)||w.esp.toLowerCase().includes(q)||w.category.toLowerCase().includes(q)) : dictionaryDatabase.slice(0,30);
+  const c=qs('dictList'); c.innerHTML='';
+  if(!list.length){ c.innerHTML='<p class="note">Sin resultados.</p>'; return; }
+  list.forEach(w=>{ const div=document.createElement('div'); div.className='dict-item'; div.innerHTML='<div><strong>'+escapeHtml(w.eng)+'</strong><small>Esp: '+escapeHtml(w.esp)+' · '+escapeHtml(w.category)+'</small></div>'; const b=document.createElement('button'); b.className='mini'; b.textContent='🔊'; b.onclick=()=>speak(w.eng); div.appendChild(b); c.appendChild(div); });
+}
+function speakReading(){ const l=lessonsData.find(x=>x.id===currentLessonId); speak(l.readingTitle+'. '+l.readingText); }
+function speak(text){
+  if(!('speechSynthesis' in window)){ alert('Este dispositivo no soporta audio de voz.'); return; }
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(String(text)); u.lang='en-US'; u.rate=.86; u.pitch=1; speechSynthesis.speak(u);
+}
+function stopAudio(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+function saveReflection(){ const l=lessonsData.find(x=>x.id===currentLessonId); localStorage.setItem('cc_reflection_'+l.id, qs('assessmentInput').value || ''); qs('reflectionFeedback').style.display='block'; }
+function resetProgress(){ if(confirm('¿Deseas borrar el progreso guardado en este dispositivo?')){ earnedMedals={}; saveState(); renderMedals(); } }
+window.addEventListener('DOMContentLoaded', init);
+window.addEventListener('pagehide', stopAudio);
+</script>
+</body>
+</html>
